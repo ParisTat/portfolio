@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import ExperienceSection from './ExperienceSection';
 
 describe('ExperienceSection', () => {
-  it('renders nothing while the experience data is empty', () => {
-    const { container } = render(<ExperienceSection />);
+  it('renders nothing when there are no entries', () => {
+    const { container } = render(<ExperienceSection entries={[]} />);
 
     expect(container).toBeEmptyDOMElement();
   });
