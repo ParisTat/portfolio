@@ -1,3 +1,5 @@
+import { experience } from '../config/experience';
+
 /**
  * Smoothly scrolls to a target element by selector
  * @param selector CSS selector for the target element
@@ -54,10 +56,19 @@ export const handleNavigation = (href: string, onNavigate?: () => void): void =>
 /**
  * Get navigation items configuration
  * @param options.hasActivity Whether the Activity section is rendered (GitHub stats loaded and valid)
+ * @param options.hasExperience Whether the Experience section is rendered (defaults to: config has entries)
  */
-export const getNavigationItems = ({ hasActivity }: { hasActivity: boolean }) => [
+export const getNavigationItems = ({
+  hasActivity,
+  hasExperience = experience.length > 0,
+}: {
+  hasActivity: boolean;
+  hasExperience?: boolean;
+}) => [
   { href: '#hero', label: 'Home' },
   { href: '#projects', label: 'Projects' },
+  { href: '#skills', label: 'Skills' },
+  ...(hasExperience ? [{ href: '#experience', label: 'Experience' }] : []),
   ...(hasActivity ? [{ href: '#activity', label: 'Activity' }] : []),
   { href: '#contact', label: 'Contact' },
 ];
