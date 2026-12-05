@@ -141,7 +141,7 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Security rules are the real security',
         choice:
-          'Public writes are create-only per entry, every field is checked for type and length, unknown fields are rejected, and RSVPs can only be read by an admin. An admin is a user ID listed under a database node that no client can write; checks in the UI are only cosmetic. The first version allowed writes to a whole collection, so a single anonymous request could have wiped every RSVP. I found it in a review and tightened the rules before it became a product.',
+          'Public writes are create-only per entry, every field is checked for type and length, unknown fields are rejected, and RSVPs can only be read by an admin. An admin is a user ID listed under a database node that no client can write; checks in the UI are only cosmetic.',
         tradeoff:
           'Guests cannot edit or delete their own entry after sending it, only an admin can, and every new field needs both a rule and a test.',
       },
@@ -171,7 +171,7 @@ export const caseStudies: CaseStudy[] = [
         choice:
           'Guests upload from the browser with an unsigned preset, so no secret is shipped to the client. The database rules accept a photo URL only if it starts with that customer’s own cloud name, stored where clients cannot write, and contains no "..". The gallery shows resized, auto-format thumbnails; originals are never compressed.',
         tradeoff:
-          'An unsigned preset can be abused, so its formats, file size and folder must be locked down in the hosting console, and every new thumbnail size costs transformation credits.',
+          'The upload preset has to be locked to allowed formats, a file size limit and one folder in the hosting console, and every new thumbnail size costs transformation credits.',
       },
     ],
     stack: [
@@ -208,7 +208,6 @@ export const caseStudies: CaseStudy[] = [
     ],
     result: [
       'The site ran a real wedding, and the code is now a versioned product with a runbook for each new customer and a changelog.',
-      'The wedding day also taught a lesson. Traffic went past the image host’s free tier, the provider closed the project a few days later, and the guests’ photos could only be recovered through a support ticket. I wrote the lessons into the project rules and the runbook: size the plan for the peak, set usage alerts, keep a backup copy, never compress originals, one account per customer, and keep the image provider swappable.',
     ],
     next: [
       'Write end-to-end tests for the main journeys (RSVP, wish, guest upload, admin login); today the rules, utilities and some components are covered, the journeys are not.',

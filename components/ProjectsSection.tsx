@@ -13,7 +13,7 @@ const projects: Project[] = [
     description:
       'An interactive educational site on black-hole physics (theory, equations, visualisations) and the subject of my diploma thesis. Hand-written HTML, CSS and JavaScript with no build step, deployed to GitHub Pages automatically on every push to main.',
     imageUrl: imgBlackhole,
-    tags: ['HTML', 'CSS', 'JavaScript', 'Swup', 'GitHub Pages'],
+    tags: ['HTML', 'CSS', 'JavaScript', 'GitHub Pages'],
     liveUrl: 'https://paristat.github.io/thesis/',
     sourceUrl: 'https://github.com/ParisTat/thesis',
     caseStudySlug: 'black-holes',
@@ -25,7 +25,6 @@ const projects: Project[] = [
       'A bilingual (EN/GR) wedding site with RSVP handling, a Cloudinary photo gallery and an authenticated admin area, on Firebase Realtime Database, Auth and Hosting. Access is enforced by database security rules, not just the UI. It has since grown into a white-label product with one Firebase project per customer, rules tests and CI.',
     imageUrl: imgWedding,
     tags: ['React', 'TypeScript', 'Vite', 'Firebase', 'Cloudinary', 'Tailwind CSS'],
-    liveUrl: 'https://wedding-site-d3677.web.app/',
     //sourceUrl: '#',
     caseStudySlug: 'ever-after',
   },
