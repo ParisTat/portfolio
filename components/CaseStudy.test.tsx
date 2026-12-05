@@ -102,10 +102,10 @@ describe('CaseStudy', () => {
     expect(screen.queryByRole('heading', { level: 2, name: 'Links' })).not.toBeInTheDocument();
   });
 
-  it('shows the project image and a marked spot for real screenshots', () => {
+  it('shows the project image and no "coming soon" placeholder', () => {
     render(<CaseStudy study={study} />);
 
     expect(screen.getByRole('img', { name: 'The demo project home page' })).toBeInTheDocument();
-    expect(screen.getByTestId('screenshots-placeholder')).toHaveTextContent(/screenshots/i);
+    expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
   });
 });

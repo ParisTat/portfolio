@@ -69,13 +69,7 @@ const CaseStudy: React.FC<CaseStudyProps> = ({ study }) => {
               height={256}
               className="w-full h-48 md:h-72 object-cover rounded-lg border border-slate-700/50"
             />
-            {/* Marked spot: replace with real screenshots (with alt text) when they exist. */}
-            <figcaption
-              data-testid="screenshots-placeholder"
-              className="mt-3 rounded-lg border border-dashed border-slate-600 px-4 py-6 text-center text-sm text-slate-400"
-            >
-              Screenshots coming soon.
-            </figcaption>
+            {/* shortcut: one project image only, add real screenshots (with alt text) here when they exist. */}
           </figure>
 
           <div className="mt-16 space-y-16">
