@@ -5,7 +5,7 @@ conventions). This file adds repo specifics and wins if the two conflict.
 
 ## Project Overview
 
-Personal developer portfolio of Paris Tataridis. Single-page React 19 + TypeScript app built with Vite,
+Personal developer portfolio of Paris Tataridis. React 19 + TypeScript app built with Vite (a home page plus one static HTML entry per case study, a multi-page build),
 deployed to GitHub Pages at `https://paristat.github.io/portfolio/`. Contact form posts to Web3Forms.
 
 ## Critical Rules
@@ -43,6 +43,7 @@ deployed to GitHub Pages at `https://paristat.github.io/portfolio/`. Contact for
 
 ```
 App.tsx, index.tsx, index.html   # entry
+caseStudyEntry.tsx, projects/<slug>/index.html  # case study pages: one HTML entry each, all mounting components/CaseStudy.tsx; copy lives in config/caseStudies.ts
 components/                      # page sections (Hero, ProjectsSection, ProjectCard, ContactSection, Footer, ...)
 components/github-activity/      # heatmap + language bar, rendered from public/github-stats.json (loaded once in App via useGitHubStats; the Header's Activity link depends on it)
 config/                          # project/CV data
@@ -82,3 +83,8 @@ STATS_TOKEN=                 # fine-grained PAT, read-only, no repo access neede
 - A human merges; agents never push to `main`. No AI attribution trailers in commits
 - Questions to people in Greek; code, comments, docs, commits and PRs in English
 - Never read or print `.env*` files; only a names-only `.env.example` is committed
+
+## Case study pages
+
+- Add one: a `config/caseStudies.ts` entry, a copy of `projects/<slug>/index.html` (own title, description, OG, canonical), an `input` in `vite.config.ts`, a `public/sitemap.xml` URL and `caseStudySlug` on the project card. `caseStudyPages.test.ts` checks all of these.
+- Copy is public: the wedding product's repos are private, so no links, code, Firebase IDs, keys, customer names or guest data. `config/caseStudies.test.ts` scans for the obvious ones.
