@@ -7,4 +7,6 @@ export interface Project {
   liveUrl?: string;
   sourceUrl?: string;
   apkUrl?: string;
+  /** Slug of the project's case study page (see config/caseStudies.ts). */
+  caseStudySlug?: string;
 }

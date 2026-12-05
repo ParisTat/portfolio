@@ -122,4 +122,26 @@ describe('ProjectCard', () => {
       expect.stringContaining('Failed to fetch release data'),
     );
   });
+
+  it('links to the case study page when the project has one', () => {
+    render(<ProjectCard project={{ ...baseProject, caseStudySlug: 'black-holes' }} />);
+
+    const link = screen.getByRole('link', { name: /read the case study/i });
+    expect(link).toHaveAttribute('href', `${import.meta.env.BASE_URL}projects/black-holes/`);
+    expect(link).not.toHaveAttribute('target');
+  });
+
+  it('names the project in the case study link for screen readers', () => {
+    render(<ProjectCard project={{ ...baseProject, caseStudySlug: 'black-holes' }} />);
+
+    expect(
+      screen.getByRole('link', { name: /read the case study.*demo project/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('has no case study link without a slug', () => {
+    render(<ProjectCard project={baseProject} />);
+
+    expect(screen.queryByRole('link', { name: /case study/i })).not.toBeInTheDocument();
+  });
 });
