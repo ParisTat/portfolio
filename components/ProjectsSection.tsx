@@ -16,6 +16,7 @@ const projects: Project[] = [
     tags: ['HTML', 'CSS', 'JavaScript', 'Swup', 'GitHub Pages'],
     liveUrl: 'https://paristat.github.io/thesis/',
     sourceUrl: 'https://github.com/ParisTat/thesis',
+    caseStudySlug: 'black-holes',
   },
   {
     id: 2,
@@ -26,6 +27,7 @@ const projects: Project[] = [
     tags: ['React', 'TypeScript', 'Vite', 'Firebase', 'Cloudinary', 'Tailwind CSS'],
     liveUrl: 'https://wedding-site-d3677.web.app/',
     //sourceUrl: '#',
+    caseStudySlug: 'ever-after',
   },
   {
     id: 3,

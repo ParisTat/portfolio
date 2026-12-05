@@ -134,7 +134,9 @@ describe('ProjectCard', () => {
   it('names the project in the case study link for screen readers', () => {
     render(<ProjectCard project={{ ...baseProject, caseStudySlug: 'black-holes' }} />);
 
-    expect(screen.getByRole('link', { name: /read the case study.*demo project/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /read the case study.*demo project/i }),
+    ).toBeInTheDocument();
   });
 
   it('has no case study link without a slug', () => {

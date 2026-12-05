@@ -4,13 +4,14 @@ import ExternalLinkIcon from './icons/ExternalLinkIcon';
 import GitHubIcon from './icons/GitHubIcon';
 import { useGitHubRelease } from '../hooks/useGitHubRelease';
 import { parseGithubRepoUrl } from '../utils/githubUrl';
+import { caseStudyPath } from '../config/caseStudies';
 
 interface ProjectCardProps {
   project: Project;
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
-  const { title, description, imageUrl, tags, liveUrl, sourceUrl, apkUrl } = project;
+  const { title, description, imageUrl, tags, liveUrl, sourceUrl, apkUrl, caseStudySlug } = project;
 
   // Use the GitHub release hook to get the latest release data
   const { release, loading, error } = useGitHubRelease(apkUrl || '');
@@ -65,6 +66,16 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             </span>
           ))}
         </div>
+        {caseStudySlug && (
+          <a
+            href={caseStudyPath(caseStudySlug)}
+            className="inline-flex items-center gap-2 mb-4 text-sky-300 font-semibold underline underline-offset-4 hover:text-sky-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 rounded-xs"
+          >
+            Read the case study
+            <span className="sr-only"> for {title}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        )}
         <div className="flex items-center space-x-4">
           {liveUrl && (
             <a

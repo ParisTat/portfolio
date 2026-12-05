@@ -4,6 +4,7 @@
 // head (title, description, OG, canonical) and the sitemap in step with config/caseStudies.ts.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { UserConfig } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { caseStudies } from './config/caseStudies';
 
@@ -40,11 +41,12 @@ describe('case study HTML entries', () => {
 
   it('builds every case study as a Rollup input', async () => {
     const { default: config } = await import('./vite.config');
-    const resolved = typeof config === 'function' ? config({ command: 'build', mode: 'production' }) : config;
-    const input = (await resolved).build?.rolldownOptions?.input as Record<string, string>;
+    const input = (config as UserConfig).build?.rolldownOptions?.input as Record<string, string>;
 
     for (const study of caseStudies) {
-      expect(Object.values(input)).toContain(resolve(import.meta.dirname, `projects/${study.slug}/index.html`));
+      expect(Object.values(input)).toContain(
+        resolve(import.meta.dirname, `projects/${study.slug}/index.html`),
+      );
     }
     expect(Object.values(input)).toContain(resolve(import.meta.dirname, 'index.html'));
   });

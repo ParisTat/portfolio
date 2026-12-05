@@ -11,16 +11,19 @@ test.describe('Case study pages', () => {
       page,
     }) => {
       await page.goto('/');
-      const card = page.locator('#projects').locator('div', {
-        has: page.getByRole('heading', { name: cardTitle }),
-      });
-      await card.getByRole('link', { name: /read the case study/i }).first().click();
+      await page
+        .locator('#projects')
+        .getByRole('link', { name: new RegExp(`read the case study for ${cardTitle}`, 'i') })
+        .click();
 
       await expect(page).toHaveURL(new RegExp(`/portfolio/projects/${slug}/$`));
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.getByRole('heading', { level: 2, name: 'Problem' })).toBeVisible();
 
-      await page.getByRole('link', { name: /back to projects/i }).first().click();
+      await page
+        .getByRole('link', { name: /back to projects/i })
+        .first()
+        .click();
       await expect(page).toHaveURL(/\/portfolio\/#projects$/);
       await expect(page.locator('#projects')).toBeInViewport();
     });
@@ -45,7 +48,9 @@ test.describe('Case study pages', () => {
       await page.waitForLoadState('networkidle');
 
       await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
-      expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
+      expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual(
+        [],
+      );
       expect(errors).toEqual([]);
     });
   }

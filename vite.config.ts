@@ -45,6 +45,14 @@ export default defineConfig({
   plugins: [tailwindcss(), cspMetaPlugin()],
   build: {
     rolldownOptions: {
+      // Multi-page build: the home page plus one static HTML entry per case study
+      // (projects/<slug>/index.html), all mounting React. Keep in step with config/caseStudies.ts;
+      // caseStudyPages.test.ts fails if one is missing.
+      input: {
+        main: path.resolve(import.meta.dirname, 'index.html'),
+        caseStudyBlackHoles: path.resolve(import.meta.dirname, 'projects/black-holes/index.html'),
+        caseStudyEverAfter: path.resolve(import.meta.dirname, 'projects/ever-after/index.html'),
+      },
       output: {
         // Production builds strip every console.* call and debugger statement, ours and
         // dependencies' (the Oxc minifier drops them per chunk). Dev never minifies, so it keeps them.
