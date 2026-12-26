@@ -1,154 +1,179 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { publishHeroMotion } from '../utils/heroMotion';
 import Header from './Header';
 
-beforeEach(() => {
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  document.body.innerHTML = '';
-  ['hero', 'projects', 'contact'].forEach((id) => {
-    const el = document.createElement('div');
-    el.id = id;
-    document.body.appendChild(el);
+const menuButton = () => screen.getByRole('button', { name: /^(open|close) menu$/i });
+const nav = () => screen.getByRole('navigation', { name: 'Main' });
+
+describe('Header', () => {
+  it('shows the name and one navigation with a link per section', () => {
+    render(<Header />);
+
+    expect(screen.getByRole('link', { name: 'Paris Tataridis' })).toHaveAttribute('href', '#hero');
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(
+      within(nav())
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href')),
+    ).toEqual(['#projects', '#stack', '#experience', '#ai', '#contact']);
+  });
+
+  it('points the links at the home page when used elsewhere', () => {
+    render(<Header slug="ever-after" />);
+    const base = import.meta.env.BASE_URL;
+
+    expect(screen.getByRole('link', { name: 'Paris Tataridis' })).toHaveAttribute('href', base);
+    expect(screen.getByRole('link', { name: 'Stack' })).toHaveAttribute('href', `${base}#stack`);
+  });
+
+  it('keeps the menu closed and its links out of reach until asked', () => {
+    render(<Header />);
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton()).toHaveAttribute('aria-controls', nav().id);
+    // Tailwind's `hidden` is display:none, which removes the links from the tab order.
+    expect(nav()).toHaveClass('hidden');
+  });
+
+  it('opens and closes with the menu button', async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+
+    await user.click(menuButton());
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+    expect(nav()).not.toHaveClass('hidden');
+
+    await user.click(menuButton());
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('says whether the menu button opens or closes, and shows a different icon', async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+    const icon = () => menuButton().querySelector('path')?.getAttribute('d');
+    const closedIcon = icon();
+    expect(menuButton()).toHaveAccessibleName('Open menu');
+
+    await user.click(menuButton());
+
+    expect(menuButton()).toHaveAccessibleName('Close menu');
+    expect(icon()).not.toBe(closedIcon);
+  });
+
+  it('closes on a tap outside the header, not on one inside', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Header />
+        <p>page text</p>
+      </>,
+    );
+    await user.click(menuButton());
+    await user.click(screen.getByRole('navigation', { name: 'Main' }));
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(screen.getByText('page text'));
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes on Escape and returns focus to the menu button', async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+    await user.click(menuButton());
+    await user.tab();
+
+    await user.keyboard('{Escape}');
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton()).toHaveFocus();
+  });
+
+  it('closes when focus moves out of the header', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Header />
+        <button type="button">Outside</button>
+      </>,
+    );
+    await user.click(menuButton());
+
+    // Through the five links and the theme switch: still inside the header.
+    for (let step = 0; step < 6; step += 1) await user.tab();
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes on the theme switch, so that the hero can be seen, keeping focus on the button', async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+    await user.click(menuButton());
+
+    await user.click(screen.getByRole('button', { name: 'Light theme' }));
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton()).toHaveFocus();
+  });
+
+  it.each(['Paris Tataridis', 'English'])('closes on a tap on %s in the bar', async (name) => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '#stack');
+    render(<Header />);
+    await user.click(menuButton());
+
+    await user.click(screen.getByRole('link', { name }));
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('closes when a link is followed', async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+    await user.click(menuButton());
+
+    await user.click(screen.getByRole('link', { name: 'Stack' }));
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
   });
 });
 
-describe('Header', () => {
-  it('renders navigation links for each section', () => {
-    render(<Header hasActivity />);
-
-    expect(screen.getAllByRole('link', { name: 'Home' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'Projects' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'Contact' }).length).toBeGreaterThan(0);
-  });
-
-  it('shows the Activity link in the desktop and mobile navs when activity is available', () => {
-    render(<Header hasActivity />);
-
-    const desktopNav = screen.getByRole('navigation', { name: 'Main' });
-    const mobileNav = screen.getByRole('navigation', { name: 'Mobile' });
-
-    expect(within(desktopNav).getByRole('link', { name: 'Activity' })).toHaveAttribute(
-      'href',
-      '#activity',
-    );
-    expect(within(mobileNav).getByRole('link', { name: 'Activity' })).toHaveAttribute(
-      'href',
-      '#activity',
-    );
-  });
-
-  it('hides the Activity link from both navs when activity is unavailable', () => {
-    render(<Header hasActivity={false} />);
-
-    const desktopNav = screen.getByRole('navigation', { name: 'Main' });
-    const mobileNav = screen.getByRole('navigation', { name: 'Mobile' });
-
-    expect(within(desktopNav).queryByRole('link', { name: 'Activity' })).not.toBeInTheDocument();
-    expect(within(mobileNav).queryByRole('link', { name: 'Activity' })).not.toBeInTheDocument();
-    expect(within(desktopNav).getByRole('link', { name: 'Contact' })).toBeInTheDocument();
-    expect(within(mobileNav).getByRole('link', { name: 'Contact' })).toBeInTheDocument();
-  });
-
-  it('toggles the mobile menu open state when the burger button is clicked', () => {
-    render(<Header hasActivity />);
-    const toggle = screen.getByRole('button', { name: /toggle mobile menu/i });
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  // userEvent sends the full pointerdown/mousedown/click sequence of a real tap. fireEvent.click
-  // sends only the click, which hid a bug where mousedown closed the menu and click reopened it.
-  it('closes the open mobile menu when the X (toggle) button is tapped', async () => {
+describe('Header on phones', () => {
+  it('dims the page behind the open menu and closes on a tap there', async () => {
     const user = userEvent.setup();
-    render(<Header hasActivity />);
-    const toggle = screen.getByRole('button', { name: /toggle mobile menu/i });
+    const { container } = render(<Header />);
+    expect(container.querySelector('.menu-scrim')).toBeNull();
 
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(menuButton());
+    await user.click(container.querySelector('.menu-scrim')!);
 
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(container.querySelector('.menu-scrim')).toBeNull();
   });
 
-  it('keeps the mobile menu open when a tap lands inside the panel', async () => {
+  it('offers to pause only while the hero has an animation', async () => {
     const user = userEvent.setup();
-    render(<Header hasActivity />);
-    const toggle = screen.getByRole('button', { name: /toggle mobile menu/i });
+    const toggle = vi.fn();
+    render(<Header />);
+    const row = () => nav().querySelector('.menu-motion');
+    expect(row()).toBeNull();
 
-    await user.click(toggle);
-    await user.click(screen.getByRole('navigation', { name: 'Mobile' }));
+    act(() => publishHeroMotion({ running: true, toggle }));
+    await user.click(menuButton());
+    expect(row()).toHaveTextContent('Pause motion');
+    await user.click(row()!);
+    expect(toggle).toHaveBeenCalledOnce();
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
 
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  it('closes the mobile menu when Escape is pressed', () => {
-    render(<Header hasActivity />);
-    const toggle = screen.getByRole('button', { name: /toggle mobile menu/i });
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('scrolls to the matching section when a desktop nav link is clicked', () => {
-    vi.useFakeTimers();
-    render(<Header hasActivity />);
-
-    const scrollToSpy = window.scrollTo as unknown as ReturnType<typeof vi.fn>;
-    fireEvent.click(screen.getAllByRole('link', { name: 'Projects' })[0]);
-    vi.advanceTimersByTime(150);
-
-    expect(scrollToSpy).toHaveBeenCalled();
-    vi.useRealTimers();
-  });
-
-  it('scrolls to the hero section when the logo is clicked', () => {
-    vi.useFakeTimers();
-    render(<Header hasActivity />);
-
-    fireEvent.click(screen.getByRole('link', { name: /devfolio/i }));
-    vi.advanceTimersByTime(150);
-
-    expect(window.scrollTo).toHaveBeenCalled();
-    vi.useRealTimers();
-  });
-
-  it('closes the mobile menu and navigates when a mobile-only link is clicked', () => {
-    vi.useFakeTimers();
-    render(<Header hasActivity />);
-    const toggle = screen.getByRole('button', { name: /toggle mobile menu/i });
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-    const mobileContactLinks = screen.getAllByRole('link', { name: 'Contact' });
-    fireEvent.click(mobileContactLinks[mobileContactLinks.length - 1]);
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    vi.advanceTimersByTime(150);
-    expect(window.scrollTo).toHaveBeenCalled();
-    vi.useRealTimers();
-  });
-
-  it('closes the mobile menu when the backdrop is clicked', () => {
-    render(<Header hasActivity />);
-    const toggle = screen.getByRole('button', { name: /toggle mobile menu/i });
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-    const backdrop = screen.getByTestId('mobile-menu-backdrop');
-    fireEvent.click(backdrop);
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    act(() => publishHeroMotion({ running: false, toggle }));
+    expect(row()).toHaveTextContent('Play motion');
+    act(() => publishHeroMotion(null));
+    expect(row()).toBeNull();
   });
 });

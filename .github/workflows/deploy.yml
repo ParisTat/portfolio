@@ -8,10 +8,9 @@ on:
     # Refreshes the GitHub activity graph (public/github-stats.json) weekly.
     - cron: '0 5 * * 1'
 
+# The build runs third-party code (npm packages), so it can only read the repo.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -49,6 +48,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,5 +1,8 @@
 # Portfolio: Improvements Backlog
 
+> **History.** This backlog describes the design before the Event Horizon redesign (2026-12-26), so many
+> files and features named below no longer exist. For the current structure see `AGENTS.md`.
+
 Status as of 2026-10-03. **P0** = do next, **P1** = soon, **P2** = nice to have.
 Security items are judged against the ECC security rules (`../.claude/rules/ecc/{common,typescript,react,web}/security.md`).
 

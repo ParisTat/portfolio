@@ -5,8 +5,8 @@ conventions). This file adds repo specifics and wins if the two conflict.
 
 ## Project Overview
 
-Personal developer portfolio of Paris Tataridis. Single-page React 19 + TypeScript app built with Vite,
-deployed to GitHub Pages at `https://paristat.github.io/portfolio/`. Contact form posts to Web3Forms.
+Personal developer portfolio of Paris Tataridis. React 19 + TypeScript app built with Vite (a home page plus one static HTML entry per case study, a multi-page build),
+deployed to GitHub Pages at `https://paristat.github.io/portfolio/`. English at the root, Greek under `el/`. Contact form posts to Web3Forms.
 
 ## Critical Rules
 
@@ -42,19 +42,45 @@ deployed to GitHub Pages at `https://paristat.github.io/portfolio/`. Contact for
 ## File Structure
 
 ```
-App.tsx, index.tsx, index.html   # entry
-components/                      # page sections (Hero, ProjectsSection, ProjectCard, ContactSection, Footer, ...)
-components/github-activity/      # heatmap + language bar, rendered from public/github-stats.json (loaded once in App via useGitHubStats; the Header's Activity link depends on it)
-config/                          # project/CV data
-hooks/, utils/                   # shared logic
+index.tsx, index.html, App.tsx   # home page entry
+caseStudyEntry.tsx, projects/<slug>/index.html  # case study pages: one HTML entry each, all mounting components/CaseStudy.tsx; copy lives in config/caseStudies.ts
+el/                              # the same HTML entries in Greek (lang="el", Greek head text)
+components/                      # header and page sections (Hero, ProjectsSection, StackSection, WorkSection, AiSection, ContactSection, ...)
+components/black-hole/           # hero WebGL: black hole and sun shaders, renderer, frame budget (plain TS)
+components/github-activity/      # weekly contribution bars from public/github-stats.json
+config/                          # projects, pictures, case studies, CV; UI strings per language in config/strings/
+utils/                           # mountPage (shared by the entries), language, pageTransitions, scrollToHash, useSeen
 assets/                          # images, favicons; CV is always assets/documents/cv.pdf
 public/                          # robots.txt, sitemap.xml, og-image; github-stats.json is generated (gitignored)
-scripts/fetch-github-stats.mjs   # build-time GitHub GraphQL fetch; fails soft (no file = section and its nav link hidden)
+scripts/fetch-github-stats.mjs   # build-time GitHub GraphQL fetch; fails soft (no file = section hidden)
 e2e/                             # Playwright smoke tests
 .github/workflows/deploy.yml     # lint, test, e2e, fetch stats, build, deploy to Pages; on push to main + weekly cron
 .github/workflows/ci.yml         # same checks on every PR to main, no deploy, no secrets
 .github/dependabot.yml           # grouped updates; ignores @types/node majors (keep at CI's Node 24) ESLint majors (jsx-a11y needs 9) and TypeScript 7+ (typescript-eslint)
 ```
+
+## Languages
+
+- The URL is the choice: `/portfolio/` is English (the default), `/portfolio/el/` is Greek. No browser-language redirect and nothing stored. `components/LanguageSwitch.tsx` links to the same page in the other language and keeps the hash.
+- `mountPage` reads `<html lang>` into `LanguageContext` (`utils/language.ts`). Components take text from `useStrings()` and build internal links with `homePath(lang)` / `caseStudyPath(slug, lang)`; never hard-code visible text or a root link.
+- UI strings: `config/strings/en.ts`, and `el.ts` typed against it. Case studies: `config/caseStudies.ts`, Greek in `config/caseStudies.el.ts`. A missing Greek key or case study is a type error, but a missing list item or `linksNote` is not: the shape tests in `strings.test.ts` catch those, and `greek.test.tsx` catches English left behind.
+- Greek copy: plain first person, no gendered wording about Paris; names, products, certificates and tech names stay in English.
+- Font: Instrument Sans has no Greek, so `index.css` declares only the Greek subset of Commissioner and uses it under `html:lang(el)`. English pages never download it.
+
+## Design and page transitions
+
+- "Event Horizon": colour tokens in `index.css` `@theme`, Instrument Sans self-hosted through `@fontsource-variable/instrument-sans`. No third-party font request, and fonts are never inlined (`assetsInlineLimit`), because `font-src` is `'self'`.
+- Cross-document view transitions need the new page complete in its first frame: the built entry script is `blocking="render"` (post step in `vite.config.ts`) and `utils/mountPage.tsx` renders with `flushSync`, then scrolls to the hash.
+- The shared picture is any element with `data-shot="<slug>"`; `utils/pageTransitions.ts` names it only while it is on screen.
+- Switching language never carries the picture (`pageTransitions.ts` compares the `el/` prefix).
+- The header is one 65px row at every width (the case bar sticks under it). The phone menu (below `md`) is an overlay; opening it must not move anything.
+- The star and its labels keep clear of the hero text (`layout()` in `components/black-hole/renderer.ts`, checked over a full orbit by `e2e/layout.spec.ts`). On phones Pause lives in the menu; the hero publishes it through `utils/heroMotion.ts`.
+- Reveal effects may move or draw things but must never hide content.
+- In-page links glide (`utils/smoothScroll.ts`, one delegated click handler). Do not add CSS `scroll-behavior: smooth`: arriving on a page must jump, or the shared picture breaks.
+- Never hard-code `/portfolio/`; use `import.meta.env.BASE_URL`.
+- Light and dark: dark is the default, the visitor's choice is `localStorage.theme`. `utils/theme.ts` sets `data-theme` on `<html>` (`useTheme` reads it); `public/theme-init.js` does the same before first paint, so each HTML entry loads it. Colours in `index.css` must be tokens with a light value under `:root[data-theme='light']`; `utils/themeContrast.test.ts` checks the ratios.
+- Hero scene follows the theme: black hole in dark, sun in light (`createHeroScene`). At the hero a switch is carried by the star's ring: `components/heroSweep.ts` keeps each element in its old colours (`data-look`) until the ring reaches it, and `claimThemeSwitch` turns off the page-wide reveal. Elsewhere the normal reveal runs. A device too slow to animate gets a still frame and no pause button.
+- A shader takes over a second to compile on Direct3D (the sun most). The scene on screen compiles at once; the other one in the background (`stage.poll` in `gl.ts`, started by `HeroScene.warm()` when idle or on reaching for the theme switch). Never query a program before the poll says it is done, and keep shader call sites few: each one is inlined.
 
 ## Environment Variables
 
@@ -82,3 +108,8 @@ STATS_TOKEN=                 # fine-grained PAT, read-only, no repo access neede
 - A human merges; agents never push to `main`. No AI attribution trailers in commits
 - Questions to people in Greek; code, comments, docs, commits and PRs in English
 - Never read or print `.env*` files; only a names-only `.env.example` is committed
+
+## Case study pages
+
+- Add one: a `config/caseStudies.ts` entry (with its `picture` and `facts`) and its Greek in `config/caseStudies.el.ts`, a copy of `projects/<slug>/index.html` and `el/projects/<slug>/index.html` (own title, description, OG, canonical, hreflang), two `input`s in `vite.config.ts`, two `public/sitemap.xml` URLs and `hasCaseStudy` on its `config/projects.ts` entry. `caseStudyPages.test.ts` checks all of these.
+- Copy is public: the wedding product's repos are private, so no links, code, Firebase IDs, keys, customer names or guest data. `config/caseStudies.test.ts` scans for the obvious ones.
