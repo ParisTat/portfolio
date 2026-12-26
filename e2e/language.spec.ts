@@ -70,7 +70,7 @@ test.describe('Language switch', () => {
       await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
 
       // By keyboard the bars are reached the same way, and they are already in view.
-      for (const control of await page.locator('header a:visible, .case-bar a').all()) {
+      for (const control of await page.locator('header :is(a, button):visible, .case-bar a').all()) {
         await control.evaluate((element) => element.focus());
         expect(await page.evaluate(() => window.scrollY)).toBe(1500);
       }

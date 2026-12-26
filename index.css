@@ -48,13 +48,14 @@
 
   html {
     color-scheme: dark;
-    scroll-padding-top: 80px;
+    --bar-clearance: 80px;
+    scroll-padding-top: var(--bar-clearance);
     background: var(--color-void);
   }
 
   /* Case study pages stack two sticky bars (65px each): focus and anchors must clear both. */
   html:has(.case-bar) {
-    scroll-padding-top: 146px;
+    --bar-clearance: 146px;
   }
 
   body {
@@ -199,10 +200,10 @@
   }
 
   /* The bars are always in view. Without this, focusing something in them scrolls the page to
-     get it out from under scroll-padding-top, which is their own height. */
+     get it out from under scroll-padding-top, which is there to clear them: cancel it. */
   .site-header :is(a, button),
   .case-bar a {
-    scroll-margin-top: -146px;
+    scroll-margin-top: calc(-1 * var(--bar-clearance));
   }
 
   .header-link {
