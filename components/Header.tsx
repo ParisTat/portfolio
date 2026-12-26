@@ -37,7 +37,7 @@ const Header: React.FC<HeaderProps> = ({ hasActivity }) => {
             onNavClick('#hero');
           }}
         >
-          &gt; DevFolio<span className="animate-cursor-blink">_</span>
+          &gt; DevFolio<span className="motion-safe:animate-cursor-blink">_</span>
         </a>
 
         {/* Desktop Navigation */}

@@ -84,20 +84,36 @@ describe('handleNavigation', () => {
 });
 
 describe('getNavigationItems', () => {
-  it('returns the hero, projects, activity and contact links when activity stats are available', () => {
-    expect(getNavigationItems({ hasActivity: true })).toEqual([
+  it('returns home, projects, skills, activity and contact when activity stats are available', () => {
+    expect(getNavigationItems({ hasActivity: true, hasExperience: false })).toEqual([
       { href: '#hero', label: 'Home' },
       { href: '#projects', label: 'Projects' },
+      { href: '#skills', label: 'Skills' },
       { href: '#activity', label: 'Activity' },
       { href: '#contact', label: 'Contact' },
     ]);
   });
 
   it('omits the activity link when there are no activity stats', () => {
-    expect(getNavigationItems({ hasActivity: false })).toEqual([
+    expect(getNavigationItems({ hasActivity: false, hasExperience: false })).toEqual([
       { href: '#hero', label: 'Home' },
       { href: '#projects', label: 'Projects' },
+      { href: '#skills', label: 'Skills' },
       { href: '#contact', label: 'Contact' },
     ]);
+  });
+
+  it('adds the experience link after skills only when there is experience content', () => {
+    const hrefs = getNavigationItems({ hasActivity: false, hasExperience: true }).map(
+      (item) => item.href,
+    );
+
+    expect(hrefs).toEqual(['#hero', '#projects', '#skills', '#experience', '#contact']);
+  });
+
+  it('hides the experience link by default while the experience config is empty', () => {
+    const hrefs = getNavigationItems({ hasActivity: false }).map((item) => item.href);
+
+    expect(hrefs).not.toContain('#experience');
   });
 });

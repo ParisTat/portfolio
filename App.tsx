@@ -1,6 +1,8 @@
 import React from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import ExperienceSection from './components/ExperienceSection';
+import SkillsSection from './components/SkillsSection';
 import ProjectsSection from './components/ProjectsSection';
 import GitHubActivity from './components/github-activity/GitHubActivity';
 import { useGitHubStats } from './components/github-activity/useGitHubStats';
@@ -18,6 +20,8 @@ const App: React.FC = () => {
       <main>
         <Hero />
         <ProjectsSection />
+        <SkillsSection />
+        <ExperienceSection />
         <GitHubActivity state={githubStats} />
         <ContactSection />
       </main>

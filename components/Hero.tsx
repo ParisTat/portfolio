@@ -1,40 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import portrait from '../assets/images/Ghibli studio style portrait.jpeg';
 // Vite bundles the PDF and returns its URL with the deploy base (/portfolio/).
 import cvUrl from '../assets/documents/cv.pdf?url';
 import { cvConfig } from '../config/cvConfig';
 
-const dynamicWords = ['Experiences', 'Solutions', 'Web Apps'];
 const ctaLayout = 'text-center whitespace-nowrap';
 
 const Hero: React.FC = () => {
-  const [wordIndex, setWordIndex] = useState(0);
-  const [text, setText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const handleTyping = () => {
-      const currentWord = dynamicWords[wordIndex];
-      const updatedText = isDeleting
-        ? currentWord.substring(0, text.length - 1)
-        : currentWord.substring(0, text.length + 1);
-
-      setText(updatedText);
-
-      if (!isDeleting && updatedText === currentWord) {
-        setTimeout(() => setIsDeleting(true), 2000);
-      } else if (isDeleting && updatedText === '') {
-        setIsDeleting(false);
-        setWordIndex((prev) => (prev + 1) % dynamicWords.length);
-      }
-    };
-
-    const typingSpeed = isDeleting ? 100 : 150;
-    const timer = setTimeout(handleTyping, typingSpeed);
-
-    return () => clearTimeout(timer);
-  }, [text, isDeleting, wordIndex]);
-
   return (
     <section
       id="hero"
@@ -42,17 +14,15 @@ const Hero: React.FC = () => {
     >
       <div className="md:w-3/5 text-center md:text-left">
         <h1 className="text-5xl md:text-7xl font-black text-white leading-tight md:leading-none mb-4">
-          Building Digital <br />
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-teal-400 min-h-[6rem] md:min-h-[7rem] inline-block">
-            {text || '\u00A0'}
-          </span>
-          <span className="animate-cursor-blink text-sky-400 text-5xl md:text-6xl align-middle">
-            |
+          Full-Stack Engineer <br />
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-teal-400 inline-block">
+            Database to UI
           </span>
         </h1>
         <p className="text-xl text-slate-400 mb-8 max-w-2xl mx-auto md:mx-0">
-          I'm a passionate developer specializing in creating modern, responsive, and user-friendly
-          web applications. Let's turn your ideas into reality.
+          I design, build and ship web applications end to end: React and TypeScript front ends,
+          Python FastAPI and Firebase back ends, SQL and SQLite data, with authentication, security
+          rules, GitHub Actions CI/CD and Playwright tests.
         </p>
         {/* Phones: full-width stack. From sm up: one row, each label on a single line. */}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-xs mx-auto sm:max-w-none sm:mx-0 justify-center md:justify-start">
@@ -79,11 +49,11 @@ const Hero: React.FC = () => {
       </div>
       <div className="md:w-2/5 flex justify-center">
         <div className="relative group">
-          <div className="absolute -inset-1.5 bg-gradient-to-r from-sky-500 to-teal-400 opacity-75 blur-sm group-hover:opacity-100 transition duration-500 group-hover:duration-200 animate-pulse hexagon"></div>
+          <div className="absolute -inset-1.5 bg-gradient-to-r from-sky-500 to-teal-400 opacity-75 blur-sm group-hover:opacity-100 transition duration-500 group-hover:duration-200 motion-safe:animate-pulse hexagon"></div>
           <div className="relative w-64 h-64 md:w-80 md:h-80 overflow-hidden shadow-2xl shadow-sky-500/20 bg-slate-900 hexagon">
             <img
               src={portrait}
-              alt="Developer Portrait"
+              alt="Portrait of Tataridis Paris-Rafail"
               width={1184}
               height={864}
               loading="eager"

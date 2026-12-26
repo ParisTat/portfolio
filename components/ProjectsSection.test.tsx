@@ -16,3 +16,13 @@ describe('ProjectsSection', () => {
     expect(cardHeadings.length).toBeGreaterThan(0);
   });
 });
+
+describe('ProjectsSection content', () => {
+  it('has no placeholder card and no wrong Next.js tag', () => {
+    render(<ProjectsSection />);
+
+    expect(screen.queryByText(/future projects/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/next\.js/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
+  });
+});
