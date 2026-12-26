@@ -121,6 +121,24 @@ describe('Header', () => {
     expect(menuButton()).toHaveFocus();
   });
 
+  // Some Chrome versions (133 on Android) read the header's negative scroll margin as out of view,
+  // so a plain `focus()` there scrolls the page down.
+  it.each(['the theme switch', 'Escape'])(
+    'gives focus back to the menu button without scrolling after %s',
+    async (how) => {
+      const user = userEvent.setup();
+      render(<Header />);
+      await user.click(menuButton());
+      await user.tab();
+      const focus = vi.spyOn(menuButton(), 'focus');
+
+      if (how === 'Escape') await user.keyboard('{Escape}');
+      else await user.click(screen.getByRole('button', { name: 'Light theme' }));
+
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    },
+  );
+
   it.each(['Paris Tataridis', 'English'])('closes on a tap on %s in the bar', async (name) => {
     const user = userEvent.setup();
     window.history.replaceState(null, '', '#stack');

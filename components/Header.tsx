@@ -26,7 +26,7 @@ const Header: React.FC<HeaderProps> = ({ slug }) => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setIsOpen(false);
-      buttonRef.current?.focus();
+      buttonRef.current?.focus({ preventScroll: true });
     };
     // A tap on the page does not always move focus (Safari, plain text), so blur is not enough.
     const handlePointer = (event: PointerEvent) => {
@@ -51,7 +51,7 @@ const Header: React.FC<HeaderProps> = ({ slug }) => {
         const used = (event.target as Element).closest('a, .theme-toggle, .menu-motion');
         if (!used) return;
         // The switch is about to be hidden with the menu: keep focus on what opens it.
-        if (isOpen && used.matches('button')) buttonRef.current?.focus();
+        if (isOpen && used.matches('button')) buttonRef.current?.focus({ preventScroll: true });
         setIsOpen(false);
       }}
       onBlur={(event) => {
