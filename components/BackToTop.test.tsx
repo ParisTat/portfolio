@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as smoothScroll from '../utils/smoothScroll';
 import BackToTop from './BackToTop';
 
 function setScrollY(value: number) {
@@ -14,26 +15,12 @@ function scrollPageTo(value: number) {
   });
 }
 
-function mockReducedMotion(isReduced: boolean) {
-  Object.defineProperty(window, 'matchMedia', {
-    configurable: true,
-    writable: true,
-    value: vi.fn().mockImplementation((query: string) => ({
-      matches: isReduced && query === '(prefers-reduced-motion: reduce)',
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  });
-}
-
 // Role queries give aria-hidden elements an empty name, so find the (possibly hidden) button by label.
 const getButton = () => screen.getByLabelText('Back to top');
 
 describe('BackToTop', () => {
   beforeEach(() => {
     setScrollY(0);
-    mockReducedMotion(false);
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   });
 
@@ -62,6 +49,17 @@ describe('BackToTop', () => {
     expect(getButton()).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('steps aside on phones while the page goes down, yet stays reachable by keyboard', () => {
+    render(<BackToTop />);
+
+    scrollPageTo(2000);
+    expect(getButton()).toHaveClass('max-md:opacity-0', 'max-md:focus-visible:opacity-100');
+    expect(getButton()).toHaveAttribute('tabindex', '0');
+
+    scrollPageTo(1800);
+    expect(getButton()).not.toHaveClass('max-md:opacity-0');
+  });
+
   it('is visible on mount when the page loads already scrolled down', () => {
     setScrollY(2000);
     render(<BackToTop />);
@@ -69,24 +67,17 @@ describe('BackToTop', () => {
     expect(screen.getByRole('button', { name: 'Back to top' })).toBeInTheDocument();
   });
 
-  it('smoothly scrolls to the top when clicked', async () => {
+  it('glides to the top when clicked, taking focus with it', async () => {
     const user = userEvent.setup();
+    const hero = document.body.appendChild(document.createElement('section'));
+    hero.id = 'hero';
     render(<BackToTop />);
     scrollPageTo(1200);
+    const glide = vi.spyOn(smoothScroll, 'glideTo');
 
     await user.click(screen.getByRole('button', { name: 'Back to top' }));
 
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-  });
-
-  it('jumps without animation when the user prefers reduced motion', async () => {
-    mockReducedMotion(true);
-    const user = userEvent.setup();
-    render(<BackToTop />);
-    scrollPageTo(1200);
-
-    await user.click(screen.getByRole('button', { name: 'Back to top' }));
-
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(glide).toHaveBeenCalledWith(hero);
+    hero.remove();
   });
 });

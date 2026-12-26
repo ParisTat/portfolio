@@ -9,3 +9,23 @@ import { cleanup } from '@testing-library/react';
 afterEach(() => {
   cleanup();
 });
+
+// jsdom lacks these browser APIs. Tests that care about them install their own doubles.
+if (typeof window !== 'undefined') {
+  class IdleObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  window.IntersectionObserver ??= IdleObserver as unknown as typeof IntersectionObserver;
+  window.ResizeObserver ??= IdleObserver as unknown as typeof ResizeObserver;
+  window.matchMedia ??= (media: string) =>
+    ({
+      matches: false,
+      media,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }) as unknown as MediaQueryList;
+  // jsdom only reports "not implemented" here; null is what a browser without WebGL returns.
+  HTMLCanvasElement.prototype.getContext = () => null;
+}

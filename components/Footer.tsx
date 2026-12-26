@@ -1,35 +1,41 @@
 import React from 'react';
+import { useStrings } from '../utils/language';
 import GitHubIcon from './icons/GitHubIcon';
 import LinkedInIcon from './icons/LinkedInIcon';
 
+const PROFILES = [
+  { name: 'GitHub', href: 'https://github.com/ParisTat', Icon: GitHubIcon },
+  {
+    name: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/paris-rafail-tataridis-494767231/',
+    Icon: LinkedInIcon,
+  },
+];
+
 const Footer: React.FC = () => {
+  const t = useStrings().footer;
+
   return (
-    <footer className="bg-slate-950 border-t border-slate-800">
-      <div className="container mx-auto px-6 py-8 text-center text-slate-400">
-        <div className="flex justify-center space-x-6 mb-4">
-          <a
-            href="https://github.com/ParisTat"
-            aria-label="GitHub profile (opens in a new tab)"
-            className="hover:text-sky-400 transition-colors transform hover:scale-110"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <GitHubIcon className="w-8 h-8" aria-hidden="true" />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/paris-rafail-tataridis-494767231/"
-            aria-label="LinkedIn profile (opens in a new tab)"
-            className="hover:text-sky-400 transition-colors transform hover:scale-110"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <LinkedInIcon className="w-8 h-8" aria-hidden="true" />
-          </a>
-        </div>
-        <p className="font-mono text-sm">
-          &copy; {new Date().getFullYear()} Tataridis Paris-Rafail. All rights reserved.
+    // The bottom padding keeps the back-to-top button off the footer's text and links.
+    <footer className="border-t border-line pt-[26px] pb-20 text-[15px] text-dim md:pb-24">
+      <div className="wrap flex flex-wrap items-center justify-between gap-4">
+        <p>
+          &copy; {new Date().getFullYear()} Tataridis Paris-Rafail. {t.rights}
         </p>
-        <p className="text-sm mt-2">Built with React & Tailwind CSS.</p>
+        <div className="flex gap-2">
+          {PROFILES.map(({ name, href, Icon }) => (
+            <a
+              key={name}
+              href={href}
+              aria-label={t.profile(name)}
+              className="header-link min-w-11 justify-center"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon className="h-6 w-6" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </div>
     </footer>
   );

@@ -13,13 +13,14 @@ export function buildContentSecurityPolicy(): string {
     "default-src 'self'",
     "script-src 'self'",
     // No 'unsafe-inline': React applies `style` props through the CSSOM, which CSP allows.
-    "style-src 'self' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self'",
+    "font-src 'self'",
     "img-src 'self' data:",
-    "connect-src 'self' https://api.web3forms.com https://api.github.com",
+    "connect-src 'self' https://api.web3forms.com",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://api.web3forms.com",
+    // The form sends with fetch (connect-src), so no form ever posts anywhere else.
+    "form-action 'self'",
     'upgrade-insecure-requests',
   ];
   return directives.join('; ');
@@ -38,13 +39,41 @@ function cspMetaPlugin(): Plugin {
   };
 }
 
+// The entry script renders the whole page, so the first frame has to wait for it: without this a
+// view transition could capture an empty document. Vite rewrites the tag, hence a post step.
+function renderBlockingEntryPlugin(): Plugin {
+  return {
+    name: 'portfolio-render-blocking-entry',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) =>
+        html.replace(/<script type="module" /g, '<script type="module" blocking="render" '),
+    },
+  };
+}
+
 // Only VITE_-prefixed env vars reach the client bundle. Never inject other
 // secrets here via `define` — everything in the bundle is public.
 export default defineConfig({
   base: '/portfolio/', // <-- set to your repo name
-  plugins: [tailwindcss(), cspMetaPlugin()],
+  plugins: [tailwindcss(), cspMetaPlugin(), renderBlockingEntryPlugin()],
   build: {
+    // Never inline fonts as data: URIs: font-src in the CSP is 'self' only.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
     rolldownOptions: {
+      // Multi-page build: the home page plus one static HTML entry per case study
+      // (projects/<slug>/index.html), each again in Greek under el/, all mounting React. Keep in
+      // step with config/caseStudies.ts;
+      // caseStudyPages.test.ts fails if one is missing.
+      input: {
+        main: path.resolve(import.meta.dirname, 'index.html'),
+        caseStudyBlackHoles: path.resolve(import.meta.dirname, 'projects/black-holes/index.html'),
+        caseStudyEverAfter: path.resolve(import.meta.dirname, 'projects/ever-after/index.html'),
+        greek: path.resolve(import.meta.dirname, 'el/index.html'),
+        greekBlackHoles: path.resolve(import.meta.dirname, 'el/projects/black-holes/index.html'),
+        greekEverAfter: path.resolve(import.meta.dirname, 'el/projects/ever-after/index.html'),
+      },
       output: {
         // Production builds strip every console.* call and debugger statement, ours and
         // dependencies' (the Oxc minifier drops them per chunk). Dev never minifies, so it keeps them.

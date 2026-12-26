@@ -1,29 +1,40 @@
 import React, { useEffect, useState } from 'react';
+import { useStrings } from '../utils/language';
+import { glideTo } from '../utils/smoothScroll';
 import ArrowUpIcon from './icons/ArrowUpIcon';
-
-// Roughly one screen below the hero, so the button never shows on first view.
-const SHOW_AFTER_PX = 600;
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
 
 const BackToTop: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
+  // On a phone it covers text and fields, so there it shows only on the way up.
+  const [isRising, setIsRising] = useState(true);
+  const { backToTop } = useStrings();
 
   useEffect(() => {
-    const updateVisibility = () => setIsVisible(window.scrollY > SHOW_AFTER_PX);
+    // Only after a whole screen: by then the hero's pause button has scrolled out of the corner.
+    let last = window.scrollY;
+    const updateVisibility = () => {
+      const now = window.scrollY;
+      setIsVisible(now > window.innerHeight);
+      if (now !== last) setIsRising(now < last);
+      last = now;
+    };
     updateVisibility();
     window.addEventListener('scroll', updateVisibility, { passive: true });
     return () => window.removeEventListener('scroll', updateVisibility);
   }, []);
 
+  // The hero is the top of the page; focus goes with the scroll, as the button is about to hide.
   const handleClick = () => {
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    const hero = document.getElementById('hero');
+    if (hero) glideTo(hero);
   };
 
   const visibilityClasses = isVisible
-    ? 'opacity-100 translate-y-0'
+    ? `opacity-100 translate-y-0 ${
+        isRising
+          ? ''
+          : 'max-md:opacity-0 max-md:pointer-events-none max-md:focus-visible:opacity-100'
+      }`
     : 'opacity-0 translate-y-4 invisible pointer-events-none';
 
   // While hidden it stays mounted (for the fade) but is removed from the tab order and a11y tree.
@@ -31,10 +42,10 @@ const BackToTop: React.FC = () => {
     <button
       type="button"
       onClick={handleClick}
-      aria-label="Back to top"
+      aria-label={backToTop}
       aria-hidden={!isVisible}
       tabIndex={isVisible ? 0 : -1}
-      className={`fixed bottom-4 right-4 md:bottom-8 md:right-8 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-sky-500 text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 hover:shadow-xl hover:shadow-sky-500/40 hover:-translate-y-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 transition-[opacity,translate,visibility,background-color,box-shadow] duration-300 motion-reduce:transition-none ${visibilityClasses}`}
+      className={`btn fixed right-4 bottom-4 z-30 h-12 w-12 justify-center bg-void/90 px-0 transition-[opacity,translate,visibility] duration-300 motion-reduce:transition-none md:right-8 md:bottom-8 ${visibilityClasses}`}
     >
       <ArrowUpIcon aria-hidden="true" />
     </button>

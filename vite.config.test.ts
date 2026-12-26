@@ -19,10 +19,12 @@ describe('buildContentSecurityPolicy', () => {
     expect(scriptSrc).not.toContain('unsafe-eval');
   });
 
-  test('allows Google Fonts for styles and fonts only, with no inline styles', () => {
-    expect(csp).toContain("style-src 'self' https://fonts.googleapis.com");
+  test('loads styles and fonts from the site only, with no inline styles', () => {
+    expect(csp.split('; ')).toContain("style-src 'self'");
+    expect(csp.split('; ')).toContain("font-src 'self'");
     expect(csp).not.toContain('unsafe-inline');
-    expect(csp).toContain("font-src 'self' https://fonts.gstatic.com");
+    expect(csp).not.toContain('googleapis');
+    expect(csp).not.toContain('gstatic');
   });
 
   test('restricts images to same-origin and data URIs', () => {
@@ -30,14 +32,14 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).not.toMatch(/img-src[^;]*https:/);
   });
 
-  test('allows the contact form and GitHub release APIs via connect-src', () => {
-    expect(csp).toContain("connect-src 'self' https://api.web3forms.com https://api.github.com");
+  test('allows only the contact form service via connect-src', () => {
+    expect(csp.split('; ')).toContain("connect-src 'self' https://api.web3forms.com");
   });
 
   test('blocks plugins and restricts base/form targets', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
-    expect(csp).toContain("form-action 'self' https://api.web3forms.com");
+    expect(csp).toContain("form-action 'self';");
   });
 
   test('upgrades insecure requests', () => {

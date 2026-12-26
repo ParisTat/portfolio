@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentType } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -47,6 +47,23 @@ describe('ContactSection', () => {
     expect(await screen.findByText(/please enter your name/i)).toBeInTheDocument();
     expect(screen.getByText(/please enter your email address/i)).toBeInTheDocument();
     expect(screen.getByText(/message must be at least/i)).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('turns down an address longer than 254 characters', async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const ContactSection = await loadContactSection();
+    render(<ContactSection />);
+    const email = screen.getByLabelText('Email');
+    expect(email).toHaveAttribute('maxlength', '254');
+
+    // Set directly: the attribute only limits typing.
+    fireEvent.change(email, { target: { value: `${'a'.repeat(249)}@ex.com` } });
+    await user.click(screen.getByRole('button', { name: /send message/i }));
+
+    expect(email).toHaveAccessibleDescription('Email must be 254 characters or fewer.');
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
