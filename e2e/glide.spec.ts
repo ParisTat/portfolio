@@ -22,6 +22,13 @@ const navLink = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
 
 test.describe('Gliding to sections', () => {
+  // Without a GPU (CI) a full-size hero starves the frames these tests count.
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => {
+      Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.25 });
+    }),
+  );
+
   for (const [name, id] of [
     ['Projects', 'projects'],
     ['Stack', 'stack'],
@@ -62,6 +69,8 @@ test.describe('Gliding to sections', () => {
   test('the logo and back to top glide up', async ({ page }) => {
     await page.goto('/');
     for (const name of ['Paris Tataridis', 'Back to top']) {
+      // A key ends the last glide, whose final frames can still undo the jump below.
+      await page.keyboard.press('Shift');
       await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
       await record(page);
 
